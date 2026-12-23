@@ -1,0 +1,121 @@
+LAS CINCO GEMAS DEL PRISMA · RESUMEN DEL PROYECTO
+=================================================
+Fecha: 4 de diciembre de 2026
+
+QUÉ ES
+------
+Juego para el tótem de EVAD, de unos 4 minutos. El jugador elige un héroe, recorre
+el reino de Valcreo andando de izquierda a derecha y resuelve 6 situaciones con
+minirretos. Al final se le recomienda un curso de EVAD con su código QR.
+
+Se basa en el documento de diseño v2.0 (en la carpeta docs). El aspecto visual
+sigue el documento v1.1.
+
+Tecnología: TypeScript + Vite + Electron (modo quiosco).
+Todo el arte (pixel art) y todo el sonido se generan por código. No hay imágenes
+ni sonidos aparte, salvo el logo oficial de EVAD.
+La app no se conecta a internet.
+
+
+CÓMO ARRANCARLO
+---------------
+Abre una terminal en esta carpeta y escribe:
+
+  npm run dev        → servidor de pruebas. Abre http://localhost:5173/
+  npm test           → 86 comprobaciones automáticas
+  npm run build      → genera la versión final en la carpeta dist
+
+Para probar los minirretos sin pasar por todo el juego (modo demo):
+  http://localhost:5173/?demo=R1   Aldea de Brumahonda
+  http://localhost:5173/?demo=R2   Puente del río
+  http://localhost:5173/?demo=R3   Bosque
+  http://localhost:5173/?demo=R4   Castillo de Valcreo
+  http://localhost:5173/?demo=R5   Torre de Grisvald
+  http://localhost:5173/?demo=R6   Cima de la torre (salen 3 de los 10 retos finales; recarga para ver otros)
+
+Ojo: los cambios en el código NO se ven solos en el navegador. Hay que pulsar F5.
+
+
+RECORRIDO DEL JUEGO
+-------------------
+1. Portada: «Recupera las gemas del Prisma» + botón «Comenzar».
+2. Elige tu héroe: 6 héroes + botón «Continuar».
+3. «¡Que comience la búsqueda!» (1 segundo).
+4. Prólogo de 3 pantallas (narrador, narrador y Lumi).
+5. El mundo: se mantiene pulsado «Caminar» y el héroe avanza. En cada una de las
+   6 zonas hay una situación con 4 objetos; cada objeto abre un minirreto.
+6. Revelación: qué tipo de creador eres.
+7. Tu camino: curso recomendado + QR (o la lista de todos los cursos).
+
+
+CAMBIOS HECHOS EN ESTA SESIÓN
+-----------------------------
+Aspecto y textos
+- Título y botones grandes (Comenzar, Continuar, Caminar) en letra de píxeles
+  gruesa y legible. La «Q» y la «m» se han retocado para que se lean bien.
+- «¡Que comience la búsqueda!» en letra pixelada; dura 1 segundo.
+- «Continuar» (elegir héroe) y «Caminar» a la misma altura que «Comenzar».
+- Botón «Andar» renombrado a «Caminar».
+- Botones de abajo más arriba y más hacia dentro, sin pisar las columnas.
+- Arreglada la «sombra» rara de los botones dorados (era un fallo de estilos).
+- Quitados estos textos:
+  · «Puedes cambiarla hasta pulsar Continuar.»
+  · «Mantén pulsado Andar para caminar.»
+  · La pista automática «¿Y si pruebas con la fragua?»
+
+Prólogo (reescrito para que se entienda)
+  1. Narrador: «Esto es Valcreo. Todo lo que ves se crea gracias al Prisma.»
+  2. Narrador: «Pero el mago Grisvald olvidó cómo crear… y rompió el Prisma.
+     Sus 5 gemas se perdieron por el reino.» (Las gemas salen volando del Prisma.)
+  3. Lumi: «¡Hola, [nombre del héroe]! Soy Lumi. Recorre Valcreo, resuelve los
+     problemas que encuentres y recupera las 5 gemas. ¡Hay muchas formas de hacerlo!»
+  Letra más grande. Los textos se cambian en src/content/story.ts.
+
+Minirretos
+- Quitado «Ver ejemplo» de todos.
+- Panel de la puerta (Ingeniero): quitadas las flechas y el botón «Devolver».
+  Las piezas se mueven arrastrando.
+- Samurái: la pista ya no dice qué emoción hay que elegir.
+- Alquimista: quitados los «Vacío».
+- Estratega: los 3 mapas son ahora distintos:
+    · Río → muelle + puente
+    · Muro de la torre → muelle + plataforma
+    · Cima (final) → escalera + plataforma + puente (el más difícil)
+
+Puntuación (el jugador no la ve; solo decide qué curso se le recomienda)
+  Por cada situación, como máximo 8 puntos:
+    · Elegir un objeto y resolver con él ........ 2
+    · Calidad del resultado (trazo, montaje…) ... 0 a 3
+    · Dejarlo resuelto ........................... +1
+    · Rapidez (40 s o menos → 1; 2 min o más → 0)  0 a 1  (solo si está resuelto)
+    · Pocos intentos (a la primera → 1) ......... 0 a 1  (solo si está resuelto)
+  Fallar nunca resta. Si lo resuelve Lumi, no suma.
+  Los valores se ajustan en src/domain/affinity.ts.
+
+
+PENDIENTE / A TENER EN CUENTA
+-----------------------------
+- El reto final del Estratega dice «Coloca los muros para guiar la Sombra»,
+  pero no hay muros: habría que cambiar el texto.
+- En la bandeja del Estratega, «Plataforma» sale cortado («Plataform»).
+- Las instrucciones del Samurái nombran la emoción («Entinta un rostro amable…»).
+  Si da demasiada pista, se pueden cambiar.
+- Sin las flechas del Panel de la puerta, mover piezas exige arrastrar. Si el
+  tótem debe ser accesible para quien no pueda arrastrar, habría que buscar
+  otra forma.
+- Sin la frase «Mantén pulsado Caminar», nada explica que hay que mantener el
+  botón pulsado. Vigilar en las pruebas con gente.
+- El proyecto NO tiene historial de versiones (no es un repositorio git).
+  Conviene activarlo para poder deshacer cambios.
+
+
+ARCHIVOS PRINCIPALES
+--------------------
+  src/main.ts             pantallas y flujo del juego
+  src/styles.css          estilos y posiciones
+  src/content/story.ts    textos: prólogo, situaciones y objetos
+  src/domain/affinity.ts  puntuación y recomendación
+  src/games/mg01…mg10.ts  los 10 minirretos
+  src/art/                pixel art (héroes, mundo, marcos, letra de píxeles)
+  scripts/selftest.ts     comprobaciones automáticas
+  docs/                   documentos de diseño (PDF)

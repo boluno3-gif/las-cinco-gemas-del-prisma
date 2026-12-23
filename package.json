@@ -1,0 +1,41 @@
+{
+  "name": "evad-cinco-gemas-prisma",
+  "version": "2.0.0",
+  "description": "EVAD · Las cinco gemas del Prisma — aventura de orientación para el tótem de entrada",
+  "private": true,
+  "type": "module",
+  "main": "electron/main.cjs",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit",
+    "test": "vite-node scripts/selftest.ts",
+    "electron": "npm run build && electron .",
+    "electron:dev": "electron . --dev",
+    "dist": "npm run build && electron-builder --win portable"
+  },
+  "dependencies": {
+    "qrcode-generator": "^2.0.4"
+  },
+  "devDependencies": {
+    "electron": "^45.6.1",
+    "electron-builder": "^26.18.0",
+    "typescript": "^5.9.3",
+    "vite": "^8.4.1",
+    "vite-node": "^6.0.0",
+    "vite-plugin-singlefile": "^2.3.4"
+  },
+  "build": {
+    "appId": "com.evad.cincogemas",
+    "productName": "EVAD Cinco Gemas",
+    "files": [
+      "dist/**/*",
+      "electron/**/*",
+      "package.json"
+    ],
+    "directories": {
+      "output": "release"
+    }
+  }
+}
